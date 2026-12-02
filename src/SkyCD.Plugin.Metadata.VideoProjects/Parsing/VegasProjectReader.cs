@@ -7,15 +7,17 @@ using SkyCD.Plugin.Metadata.VideoProjects.Models;
 namespace SkyCD.Plugin.Metadata.VideoProjects.Parsing;
 
 /// <summary>
-/// Reads the header of the Sonic Foundry RIFF container VEGAS Pro writes. The layout comes from a real VEGAS Pro 8
-/// project (#1285): lowercase <c>riff</c> magic, little-endian 64-bit form and settings sizes, the VEGAS project and
-/// project-settings GUIDs, and the stored application version 64 bytes into the file. Only the version is mapped;
-/// timeline and event layout is not confirmed for VEGAS yet.
+/// Reads the version and project frame rate from the Sonic Foundry RIFF container VEGAS Pro writes.
+/// Frame rate is read only from the fixed settings layout observed in public VEGAS projects.
 /// </summary>
 internal static class VegasProjectReader
 {
     private const int HeaderLength = 72;
     private const int SettingsVersionOffset = 70;
+    private const int SettingsPayloadOffset = 64;
+    private const int FrameRateOffsetInPayload = 16;
+    private const uint ObservedSettingsLayout = 136;
+    private const int FrameRateChunkSize = 48;
 
     public static readonly Guid RiffGuid = new("66666972-912e-11cf-a5d6-28db04c10000");
     public static readonly Guid VegasProjectGuid = new("46c429ef-904a-11d2-8722-00c04f8edb8a");
@@ -58,7 +60,27 @@ internal static class VegasProjectReader
         {
             ApplicationVersion = BinaryPrimitives
                 .ReadUInt16LittleEndian(header[SettingsVersionOffset..])
-                .ToString(CultureInfo.InvariantCulture)
+                .ToString(CultureInfo.InvariantCulture),
+            FrameRate = ReadFrameRate(source, settingsSize)
         };
+    }
+
+    private static double? ReadFrameRate(Stream source, ulong settingsSize)
+    {
+        if (settingsSize < FrameRateChunkSize)
+        {
+            return null;
+        }
+
+        Span<byte> settings = stackalloc byte[FrameRateOffsetInPayload + sizeof(double)];
+        source.Position = SettingsPayloadOffset;
+        source.ReadExactly(settings);
+        if (BinaryPrimitives.ReadUInt32LittleEndian(settings) != ObservedSettingsLayout)
+        {
+            return null;
+        }
+
+        var frameRate = BinaryPrimitives.ReadDoubleLittleEndian(settings[FrameRateOffsetInPayload..]);
+        return frameRate is >= 1 and <= 240 ? Math.Round(frameRate, 3) : null;
     }
 }
