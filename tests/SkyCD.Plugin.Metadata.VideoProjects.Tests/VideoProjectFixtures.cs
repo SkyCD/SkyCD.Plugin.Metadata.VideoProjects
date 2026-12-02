@@ -251,17 +251,22 @@ internal static class VideoProjectFixtures
 
     /// <summary>
     /// The Sonic Foundry RIFF header of a VEGAS Pro project: GUID magic, form size equal to the file length,
-    /// the VEGAS and project-settings GUIDs, a 32-byte settings chunk and the stored version at offset 70.
+    /// the VEGAS and project-settings GUIDs, and optional frame-rate bytes in the known settings layout.
     /// </summary>
-    public static byte[] Vegas(ushort version = 8)
+    public static byte[] Vegas(ushort version = 8, double? frameRate = null, uint settingsLayout = 136)
     {
-        var project = new byte[72];
+        var project = new byte[frameRate.HasValue ? 88 : 72];
         new Guid("66666972-912e-11cf-a5d6-28db04c10000").TryWriteBytes(project.AsSpan(0, 16));
         BinaryPrimitives.WriteUInt64LittleEndian(project.AsSpan(16), (ulong)project.Length);
         new Guid("46c429ef-904a-11d2-8722-00c04f8edb8a").TryWriteBytes(project.AsSpan(24, 16));
         new Guid("b28f2d5a-230f-11d2-86af-00c04f8edb8a").TryWriteBytes(project.AsSpan(40, 16));
-        BinaryPrimitives.WriteUInt64LittleEndian(project.AsSpan(56), 32);
+        BinaryPrimitives.WriteUInt64LittleEndian(project.AsSpan(56), (ulong)(project.Length - 40));
         BinaryPrimitives.WriteUInt16LittleEndian(project.AsSpan(70), version);
+        if (frameRate is { } fps)
+        {
+            BinaryPrimitives.WriteUInt32LittleEndian(project.AsSpan(64), settingsLayout);
+            BinaryPrimitives.WriteDoubleLittleEndian(project.AsSpan(80), fps);
+        }
         return project;
     }
 
