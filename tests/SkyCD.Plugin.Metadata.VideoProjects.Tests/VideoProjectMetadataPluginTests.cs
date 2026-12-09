@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using System.Threading;
 using System.Threading.Tasks;
 using SkyCD.Plugin.Metadata.VideoProjects.Models;
@@ -15,11 +16,10 @@ public sealed class VideoProjectMetadataPluginTests
         var plugin = new VideoProjectMetadataPlugin();
         foreach (var (extension, content) in VideoProjectFixtures.SupportedSources())
         {
-            var result = await plugin.ExtractAsync(new MediaItem(extension, null, content.Length),
-                new ByteArrayMediaSource(content), null, CancellationToken.None);
+            var result = await GatherAsync(plugin, extension, content);
 
             Assert.Contains(extension, plugin.Descriptor.Extensions);
-            Assert.Contains(result.Values, value => value.Key == VideoProjectSchema.Application);
+            Assert.Contains(VideoProjectSchema.Application, result.Keys);
         }
     }
 
@@ -29,10 +29,9 @@ public sealed class VideoProjectMetadataPluginTests
     public async Task ExtractAsync_VegasProjectReportsTheStoredFrameRate(double stored, double expected)
     {
         var content = VideoProjectFixtures.Vegas(frameRate: stored);
-        var result = await new VideoProjectMetadataPlugin().ExtractAsync(new MediaItem(".veg", null, content.Length),
-            new ByteArrayMediaSource(content), null, CancellationToken.None);
+        var result = await GatherAsync(new VideoProjectMetadataPlugin(), ".veg", content);
 
-        Assert.Equal(expected, Assert.Single(result.Values, value => value.Key == VideoProjectSchema.FrameRate).Number);
+        Assert.Equal(expected, Assert.IsType<double>(result[VideoProjectSchema.FrameRate]));
     }
 
     [Theory]
@@ -44,10 +43,20 @@ public sealed class VideoProjectMetadataPluginTests
     public async Task ExtractAsync_VegasProjectOmitsMissingOrInvalidFrameRates(double? stored, uint layout)
     {
         var content = VideoProjectFixtures.Vegas(frameRate: stored, settingsLayout: layout);
-        var result = await new VideoProjectMetadataPlugin().ExtractAsync(new MediaItem(".veg", null, content.Length),
-            new ByteArrayMediaSource(content), null, CancellationToken.None);
+        var result = await GatherAsync(new VideoProjectMetadataPlugin(), ".veg", content);
 
-        Assert.Contains(result.Values, value => value.Key == VideoProjectSchema.ApplicationVersion && value.Text == "8");
-        Assert.DoesNotContain(result.Values, value => value.Key == VideoProjectSchema.FrameRate);
+        Assert.Equal("8", result[VideoProjectSchema.ApplicationVersion]);
+        Assert.DoesNotContain(VideoProjectSchema.FrameRate, result.Keys);
     }
+
+    private static async Task<Dictionary<string, object>> GatherAsync(VideoProjectMetadataPlugin gatherer,
+        string extension, byte[] content)
+    {
+        using var source = new ByteArrayMetadataStream(content);
+        using var input = new MetadataGatheringInput("fixture" + extension, source);
+        var properties = new Dictionary<string, object>();
+        await gatherer.GatherAsync(MetadataTarget.FilePath("fixture" + extension), properties, input, CancellationToken.None);
+        return properties;
+    }
+
 }

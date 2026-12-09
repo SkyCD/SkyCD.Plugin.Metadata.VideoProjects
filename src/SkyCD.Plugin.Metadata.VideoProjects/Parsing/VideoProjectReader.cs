@@ -20,12 +20,17 @@ internal static class VideoProjectReader
     private const int PrefixLength = 40;
 
     public static async Task<VideoProjectFacts?> ReadAsync(
-        MediaItem item,
-        IMediaSource source,
+        MetadataGatheringInput input,
         VideoProjectPluginOptions options,
         CancellationToken cancellationToken)
     {
-        var prefix = await ReadPrefixAsync(source, cancellationToken).ConfigureAwait(false);
+        cancellationToken.ThrowIfCancellationRequested();
+        var stream = input.Stream;
+        if (!stream.CanSeek)
+            return null;
+
+        var prefix = await ReadPrefixAsync(input, cancellationToken).ConfigureAwait(false);
+        stream.Position = 0;
         if (prefix.Length < 4)
         {
             return null;
@@ -35,25 +40,22 @@ internal static class VideoProjectReader
         {
             if (IsRifxEgg(prefix))
             {
-                using var stream = new MediaSourceStream(source, cancellationToken);
                 return AfterEffectsBinaryReader.Read(stream, options, cancellationToken);
             }
 
             if (VegasProjectReader.MatchesSignature(prefix))
             {
-                using var stream = new MediaSourceStream(source, cancellationToken);
                 return VegasProjectReader.Read(stream);
             }
 
             if (IsZip(prefix))
             {
-                return ResolveProjectReader.Read(source, item.Extension, options, cancellationToken);
+                return ResolveProjectReader.Read(stream, Path.GetExtension(input.FileName) ?? string.Empty, options, cancellationToken);
             }
 
             if (IsGzip(prefix))
             {
-                using var stream = new MediaSourceStream(source, cancellationToken);
-                using var gzip = new GZipStream(stream, CompressionMode.Decompress);
+                using var gzip = new GZipStream(stream, CompressionMode.Decompress, leaveOpen: true);
                 using var bounded = new BoundedReadStream(
                     gzip, options.MaxProjectXmlBytes, "decompressed project size");
                 return ReadXml(bounded, options, cancellationToken);
@@ -61,7 +63,6 @@ internal static class VideoProjectReader
 
             if (IsXml(prefix))
             {
-                using var stream = new MediaSourceStream(source, cancellationToken);
                 using var bounded = new BoundedReadStream(
                     stream, options.MaxProjectXmlBytes, "project document size");
                 return ReadXml(bounded, options, cancellationToken);
@@ -96,17 +97,19 @@ internal static class VideoProjectReader
         };
     }
 
-    private static async Task<byte[]> ReadPrefixAsync(IMediaSource source, CancellationToken cancellationToken)
+    private static async Task<byte[]> ReadPrefixAsync(MetadataGatheringInput input, CancellationToken cancellationToken)
     {
-        var length = source.Length;
+        var length = input.Stream.Length;
         if (length <= 0)
         {
             return [];
         }
 
         var count = (int)Math.Min(PrefixLength, length);
-        var memory = await source.ReadAsync(0, count, cancellationToken).ConfigureAwait(false);
-        return memory.Length >= count ? memory.Span[..count].ToArray() : memory.ToArray();
+        using var range = input.OpenFileStream(0, count);
+        var bytes = new byte[count];
+        var read = await range.ReadAtLeastAsync(bytes, count, false, cancellationToken).ConfigureAwait(false);
+        return read == count ? bytes : bytes[..read];
     }
 
     private static bool IsRifxEgg(ReadOnlySpan<byte> prefix) =>

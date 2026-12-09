@@ -27,21 +27,12 @@ public sealed class VideoProjectMetadataPlugin : IMetadataGatherer
     public MetadataGatheringScope Scopes => MetadataGatheringScope.File;
     public MediaDescriptor FileDescriptor => Descriptor;
 
-    public bool IsSupported(MetadataTarget target, MetadataGatheringInput input) =>
-        input.File is not null && input.FileSource is not null;
+    public bool IsSupported(MetadataTarget target, MetadataGatheringInput input,
+        IDictionary<string, object> properties) => input.FileName is not null;
 
     Task<MetadataGatheringResult> IMetadataGatherer.GatherAsync(MetadataTarget target,
-        IDictionary<string, string> properties, CancellationToken cancellationToken) =>
-        Task.FromResult(MetadataGatheringResult.Success(SourceId, null, NoFacts));
-
-    public async Task<MetadataGatheringResult> GatherAsync(MetadataTarget target,
-        IDictionary<string, string> properties, MetadataGatheringInput input, CancellationToken cancellationToken)
-    {
-        var data = await ExtractAsync(input.File!, input.FileSource!, input.Progress, cancellationToken).ConfigureAwait(false);
-        return new MetadataGatheringResult(SourceId, null, true, NoFacts, null) { Extraction = data };
-    }
-
-    private static readonly IReadOnlyDictionary<string, string> NoFacts = new Dictionary<string, string>();
+        IDictionary<string, object> properties, CancellationToken cancellationToken) =>
+        Task.FromResult(MetadataGatheringResult.Skip(SourceId));
 
     private const int ProviderPriority = 10;
 
@@ -61,96 +52,89 @@ public sealed class VideoProjectMetadataPlugin : IMetadataGatherer
         new(VideoProjectSchema.Extensions, VideoProjectSchema.ContentTypes, VideoProjectSchema.Metadata,
             Priority: ProviderPriority);
 
-    public async Task<MediaExtractionResult> ExtractAsync(
-        MediaItem item,
-        IMediaSource source,
-        IProgress<MediaProgress>? progress,
-        CancellationToken cancellationToken)
+    public async Task<MetadataGatheringResult> GatherAsync(MetadataTarget target,
+        IDictionary<string, object> properties, MetadataGatheringInput input, CancellationToken cancellationToken)
     {
+        if (!IsSupported(target, input, properties))
+            return MetadataGatheringResult.Skip(SourceId);
+
         VideoProjectFacts? facts;
         try
         {
-            progress?.Report(new MediaProgress(0.2));
+            input.Progress?.Report(new MediaProgress(0.2));
             facts = await VideoProjectReader
-                .ReadAsync(item, source, options, cancellationToken)
+                .ReadAsync(input, options, cancellationToken)
                 .ConfigureAwait(false);
         }
         catch (VideoProjectDecodeException)
         {
-            progress?.Report(new MediaProgress(1));
-            return new MediaExtractionResult([]);
+            input.Progress?.Report(new MediaProgress(1));
+            return MetadataGatheringResult.Skip(SourceId);
         }
 
-        progress?.Report(new MediaProgress(0.8));
-        IReadOnlyList<MediaMetadataValue> values = facts is null ? [] : BuildValues(facts);
-        progress?.Report(new MediaProgress(1));
-        return new MediaExtractionResult(values);
+        input.Progress?.Report(new MediaProgress(0.8));
+        if (facts is not null)
+            WriteProperties(properties, facts);
+        input.Progress?.Report(new MediaProgress(1));
+        return facts is null ? MetadataGatheringResult.Skip(SourceId) : MetadataGatheringResult.Success(SourceId);
     }
 
     /// <summary>Projects the recovered facts onto the published schema, omitting everything absent.</summary>
-    internal static List<MediaMetadataValue> BuildValues(VideoProjectFacts facts)
+    private static void WriteProperties(IDictionary<string, object> properties, VideoProjectFacts facts)
     {
         ArgumentNullException.ThrowIfNull(facts);
 
-        var values = new List<MediaMetadataValue>
-        {
-            new(VideoProjectSchema.Kind, MediaMetadataType.Text, Text: facts.Kind),
-            new(VideoProjectSchema.Format, MediaMetadataType.Text, Text: facts.Format),
-            new(VideoProjectSchema.Application, MediaMetadataType.Text, Text: facts.Application)
-        };
+        properties[VideoProjectSchema.Kind] = facts.Kind;
+        properties[VideoProjectSchema.Format] = facts.Format;
+        properties[VideoProjectSchema.Application] = facts.Application;
 
-        AddText(values, VideoProjectSchema.ApplicationVersion, facts.ApplicationVersion);
-        AddText(values, VideoProjectSchema.ProjectTitle, facts.ProjectTitle);
-        AddInteger(values, VideoProjectSchema.TimelineCount, facts.TimelineCount);
-        AddText(values, VideoProjectSchema.TimelineNames,
+        AddText(properties, VideoProjectSchema.ApplicationVersion, facts.ApplicationVersion);
+        AddText(properties, VideoProjectSchema.ProjectTitle, facts.ProjectTitle);
+        AddInteger(properties, VideoProjectSchema.TimelineCount, facts.TimelineCount);
+        AddText(properties, VideoProjectSchema.TimelineNames,
             facts.TimelineNames.Count > 0 ? string.Join("; ", facts.TimelineNames) : null);
-        AddInteger(values, VideoProjectSchema.TrackCount, facts.TrackCount);
-        AddInteger(values, VideoProjectSchema.ClipCount, facts.ClipCount);
-        AddInteger(values, VideoProjectSchema.ItemCount, facts.ItemCount);
-        AddInteger(values, VideoProjectSchema.MediaFileCount, facts.MediaFileCount);
+        AddInteger(properties, VideoProjectSchema.TrackCount, facts.TrackCount);
+        AddInteger(properties, VideoProjectSchema.ClipCount, facts.ClipCount);
+        AddInteger(properties, VideoProjectSchema.ItemCount, facts.ItemCount);
+        AddInteger(properties, VideoProjectSchema.MediaFileCount, facts.MediaFileCount);
 
         if (facts.FrameRate is > 0)
         {
-            values.Add(new MediaMetadataValue(
-                VideoProjectSchema.FrameRate, MediaMetadataType.Number, Number: facts.FrameRate));
+            properties[VideoProjectSchema.FrameRate] = facts.FrameRate.Value;
         }
 
         if (facts.DurationSeconds is > 0)
         {
-            values.Add(new MediaMetadataValue(
-                VideoProjectSchema.Duration, MediaMetadataType.Number, Number: facts.DurationSeconds));
+            properties[VideoProjectSchema.Duration] = facts.DurationSeconds.Value;
         }
 
-        AddText(values, VideoProjectSchema.Resolution, facts.Resolution);
+        AddText(properties, VideoProjectSchema.Resolution, facts.Resolution);
 
         if (facts.IsTemplate is true)
         {
-            values.Add(new MediaMetadataValue(
-                VideoProjectSchema.IsTemplate, MediaMetadataType.Boolean, Boolean: true));
+            properties[VideoProjectSchema.IsTemplate] = true;
         }
 
         if (facts.Truncated)
         {
-            values.Add(new MediaMetadataValue(
-                VideoProjectSchema.Truncated, MediaMetadataType.Boolean, Boolean: true));
+            properties[VideoProjectSchema.Truncated] = true;
         }
 
-        return values;
     }
 
-    private static void AddText(List<MediaMetadataValue> values, string key, string? text)
+    private static void AddText(IDictionary<string, object> properties, string key, string? text)
     {
         if (!string.IsNullOrWhiteSpace(text))
         {
-            values.Add(new MediaMetadataValue(key, MediaMetadataType.Text, Text: text));
+            properties[key] = text;
         }
     }
 
-    private static void AddInteger(List<MediaMetadataValue> values, string key, long? value)
+    private static void AddInteger(IDictionary<string, object> properties, string key, long? value)
     {
         if (value is >= 0)
         {
-            values.Add(new MediaMetadataValue(key, MediaMetadataType.Integer, Integer: value));
+            properties[key] = value.Value;
         }
     }
 }

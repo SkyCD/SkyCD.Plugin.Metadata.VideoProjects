@@ -40,21 +40,21 @@ public static class VideoProjectSchema
 
     public static MediaMetadataSchema Metadata { get; } = new(MetadataSchemaId, MetadataSchemaVersion,
     [
-        new(Kind, MediaMetadataType.Text),
-        new(Format, MediaMetadataType.Text),
-        new(Application, MediaMetadataType.Text),
-        new(ApplicationVersion, MediaMetadataType.Text),
-        new(ProjectTitle, MediaMetadataType.Text),
-        new(TimelineCount, MediaMetadataType.Integer),
-        new(TimelineNames, MediaMetadataType.Text),
-        new(TrackCount, MediaMetadataType.Integer),
-        new(ClipCount, MediaMetadataType.Integer),
-        new(ItemCount, MediaMetadataType.Integer),
-        new(MediaFileCount, MediaMetadataType.Integer),
-        new(FrameRate, MediaMetadataType.Number, "fps"),
-        new(Duration, MediaMetadataType.Number, "s"),
-        new(Resolution, MediaMetadataType.Text),
-        new(IsTemplate, MediaMetadataType.Boolean),
-        new(Truncated, MediaMetadataType.Boolean)
+        new(Kind),
+        new(Format),
+        new(Application),
+        new(ApplicationVersion),
+        new(ProjectTitle),
+        new(TimelineCount),
+        new(TimelineNames),
+        new(TrackCount),
+        new(ClipCount),
+        new(ItemCount),
+        new(MediaFileCount),
+        new(FrameRate, "fps"),
+        new(Duration, "s"),
+        new(Resolution),
+        new(IsTemplate),
+        new(Truncated)
     ]);
 }

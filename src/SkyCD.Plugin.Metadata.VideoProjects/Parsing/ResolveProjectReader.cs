@@ -25,12 +25,11 @@ internal static class ResolveProjectReader
     private const int MaxApplicationVersionCharacters = 64;
 
     public static VideoProjectFacts? Read(
-        IMediaSource source,
+        Stream stream,
         string extension,
         VideoProjectPluginOptions options,
         CancellationToken cancellationToken)
     {
-        using var stream = new MediaSourceStream(source, cancellationToken);
         using var archive = new ZipArchive(stream, ZipArchiveMode.Read, leaveOpen: true);
 
         ZipArchiveEntry? project = null;
