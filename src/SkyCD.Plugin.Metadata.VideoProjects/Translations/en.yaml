@@ -1,0 +1,7 @@
+exceptions:
+  sky_cd:
+    plugin:
+      metadata:
+        video_projects:
+          exceptions:
+            video_project_limit_exceeded_exception: "The video project exceeds a supported processing limit."
