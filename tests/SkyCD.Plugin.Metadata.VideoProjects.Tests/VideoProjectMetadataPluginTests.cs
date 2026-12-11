@@ -18,7 +18,7 @@ public sealed class VideoProjectMetadataPluginTests
         {
             var result = await GatherAsync(plugin, extension, content);
 
-            Assert.Contains(extension, plugin.FileExtensions);
+            Assert.Contains(extension, plugin.SupportedExtensions);
             Assert.Contains(VideoProjectSchema.Application, result.Keys);
         }
     }
