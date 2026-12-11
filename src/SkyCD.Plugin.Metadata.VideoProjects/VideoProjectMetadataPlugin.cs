@@ -25,9 +25,8 @@ public sealed class VideoProjectMetadataPlugin : IMetadataGatherer
 {
     public string SourceId => VideoProjectSchema.MetadataSchemaId;
     public string DisplayName => "Video Project Metadata";
-    public MetadataGatheringScope Scopes => MetadataGatheringScope.File;
-    public bool IsSupported(MetadataTarget target, MetadataGatheringInput input,
-        IDictionary<string, object> properties) => input.FileName is not null;
+    public bool IsSupported(MetadataGatheringInput input) =>
+        input.MatchesFile(SupportedExtensions, ContentTypes);
 
     Task<MetadataGatheringResult> IMetadataGatherer.GatherAsync(MetadataTarget target,
         IDictionary<string, object> properties, CancellationToken cancellationToken) =>
@@ -48,14 +47,14 @@ public sealed class VideoProjectMetadataPlugin : IMetadataGatherer
     }
 
     public IReadOnlyList<string> SupportedExtensions => VideoProjectSchema.Extensions;
-    public IReadOnlyList<string> SupportedContentTypes => VideoProjectSchema.ContentTypes;
+    private static IReadOnlyList<string> ContentTypes => VideoProjectSchema.ContentTypes;
     public int GatheringPriority => ProviderPriority;
     public bool IsOptIn => false;
 
     public async Task<MetadataGatheringResult> GatherAsync(MetadataTarget target,
         IDictionary<string, object> properties, MetadataGatheringInput input, CancellationToken cancellationToken)
     {
-        if (!IsSupported(target, input, properties))
+        if (!IsSupported(input))
             return MetadataGatheringResult.Skip(SourceId);
 
         VideoProjectFacts? facts;
