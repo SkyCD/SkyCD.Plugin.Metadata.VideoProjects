@@ -5,7 +5,7 @@ using SkyCD.Plugin.Metadata.VideoProjects.Models;
 using SkyCD.SDK.Capabilities.Media;
 using SkyCD.TestSupport;
 using Xunit;
-using SkyCD.SDK.Capabilities.Properties;
+using SkyCD.SDK.Properties;
 
 namespace SkyCD.Plugin.Metadata.VideoProjects.Tests;
 

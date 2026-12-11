@@ -6,7 +6,7 @@ using SkyCD.SDK.Capabilities.Media;
 using SkyCD.Plugin.Metadata.VideoProjects.Exceptions;
 using SkyCD.Plugin.Metadata.VideoProjects.Models;
 using SkyCD.Plugin.Metadata.VideoProjects.Parsing;
-using SkyCD.SDK.Capabilities.Properties;
+using SkyCD.SDK.Properties;
 
 namespace SkyCD.Plugin.Metadata.VideoProjects;
 
