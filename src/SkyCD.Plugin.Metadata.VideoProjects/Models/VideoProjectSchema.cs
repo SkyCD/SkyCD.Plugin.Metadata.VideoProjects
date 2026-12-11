@@ -39,8 +39,12 @@ public static class VideoProjectSchema
     /// <summary>None of these project containers has a registered media type; selection is by extension.</summary>
     public static readonly IReadOnlyList<string> ContentTypes = [];
 
-    public static MediaDescriptor Metadata { get; } = new(MetadataSchemaId, MetadataSchemaVersion,
-    [
+    public static readonly IReadOnlyDictionary<string, string> MetadataUnits = new Dictionary<string, string>(StringComparer.Ordinal)
+    {
+        [FrameRate] = "fps",
+        [Duration] = "s"
+    };
+    public static readonly IReadOnlyList<string> MetadataPropertyKeys = [
         Kind,
         Format,
         Application,
@@ -57,9 +61,5 @@ public static class VideoProjectSchema
         Resolution,
         IsTemplate,
         Truncated
-    ], new Dictionary<string, string>(StringComparer.Ordinal)
-    {
-        [FrameRate] = "fps",
-        [Duration] = "s"
-    });
+    ];
 }

@@ -22,11 +22,9 @@ namespace SkyCD.Plugin.Metadata.VideoProjects;
 /// </remarks>
 public sealed class VideoProjectMetadataPlugin : IMetadataGatherer
 {
-    public string SourceId => Descriptor.SchemaId;
+    public string SourceId => OutputSchemaId;
     public string DisplayName => "Video Project Metadata";
     public MetadataGatheringScope Scopes => MetadataGatheringScope.File;
-    public MediaDescriptor FileDescriptor => Descriptor;
-
     public bool IsSupported(MetadataTarget target, MetadataGatheringInput input,
         IDictionary<string, object> properties) => input.FileName is not null;
 
@@ -48,8 +46,14 @@ public sealed class VideoProjectMetadataPlugin : IMetadataGatherer
         this.options = options ?? throw new ArgumentNullException(nameof(options));
     }
 
-    public MediaDescriptor Descriptor =>
-        VideoProjectSchema.Metadata with { Extensions = VideoProjectSchema.Extensions, ContentTypes = VideoProjectSchema.ContentTypes, Priority = ProviderPriority };
+    public string OutputSchemaId => VideoProjectSchema.MetadataSchemaId;
+    public int OutputSchemaVersion => VideoProjectSchema.MetadataSchemaVersion;
+    public IReadOnlyList<string> OutputPropertyKeys => VideoProjectSchema.MetadataPropertyKeys;
+    public IReadOnlyDictionary<string, string>? OutputUnits => VideoProjectSchema.MetadataUnits;
+    public IReadOnlyList<string> FileExtensions => VideoProjectSchema.Extensions;
+    public IReadOnlyList<string> FileContentTypes => VideoProjectSchema.ContentTypes;
+    public int FilePriority => ProviderPriority;
+    public bool IsFileOptIn => false;
 
     public async Task<MetadataGatheringResult> GatherAsync(MetadataTarget target,
         IDictionary<string, object> properties, MetadataGatheringInput input, CancellationToken cancellationToken)
