@@ -1,0 +1,7 @@
+exceptions:
+  sky_cd:
+    plugin:
+      metadata:
+        video_projects:
+          exceptions:
+            video_project_limit_exceeded_exception: "Vaizdo įrašo projektas viršija palaikomą apdorojimo ribą."

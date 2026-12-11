@@ -14,7 +14,7 @@ public sealed class VideoProjectMetadataPluginTests
     [Fact]
     public async Task ExtractAsync_IdentifiesEverySupportedProjectFormat()
     {
-        var plugin = new VideoProjectMetadataPlugin();
+        var plugin = new VideoProjectMetadataPlugin(new RecordingTranslationRegistry());
         foreach (var (extension, content) in VideoProjectFixtures.SupportedSources())
         {
             var result = await GatherAsync(plugin, extension, content);
@@ -30,7 +30,7 @@ public sealed class VideoProjectMetadataPluginTests
     public async Task ExtractAsync_VegasProjectReportsTheStoredFrameRate(double stored, double expected)
     {
         var content = VideoProjectFixtures.Vegas(frameRate: stored);
-        var result = await GatherAsync(new VideoProjectMetadataPlugin(), ".veg", content);
+        var result = await GatherAsync(new VideoProjectMetadataPlugin(new RecordingTranslationRegistry()), ".veg", content);
 
         Assert.Equal(expected, Assert.IsType<double>(result[KnownPropertyKeys.FrameRate]));
     }
@@ -44,7 +44,7 @@ public sealed class VideoProjectMetadataPluginTests
     public async Task ExtractAsync_VegasProjectOmitsMissingOrInvalidFrameRates(double? stored, uint layout)
     {
         var content = VideoProjectFixtures.Vegas(frameRate: stored, settingsLayout: layout);
-        var result = await GatherAsync(new VideoProjectMetadataPlugin(), ".veg", content);
+        var result = await GatherAsync(new VideoProjectMetadataPlugin(new RecordingTranslationRegistry()), ".veg", content);
 
         Assert.Equal("8", result[VideoProjectSchema.ApplicationVersion]);
         Assert.DoesNotContain(KnownPropertyKeys.FrameRate, result.Keys);
