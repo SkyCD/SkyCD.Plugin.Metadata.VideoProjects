@@ -22,7 +22,7 @@ namespace SkyCD.Plugin.Metadata.VideoProjects;
 /// </remarks>
 public sealed class VideoProjectMetadataPlugin : IMetadataGatherer
 {
-    public string SourceId => Descriptor.Schema.Id;
+    public string SourceId => Descriptor.SchemaId;
     public string DisplayName => "Video Project Metadata";
     public MetadataGatheringScope Scopes => MetadataGatheringScope.File;
     public MediaDescriptor FileDescriptor => Descriptor;
@@ -49,8 +49,7 @@ public sealed class VideoProjectMetadataPlugin : IMetadataGatherer
     }
 
     public MediaDescriptor Descriptor =>
-        new(VideoProjectSchema.Extensions, VideoProjectSchema.ContentTypes, VideoProjectSchema.Metadata,
-            Priority: ProviderPriority);
+        VideoProjectSchema.Metadata with { Extensions = VideoProjectSchema.Extensions, ContentTypes = VideoProjectSchema.ContentTypes, Priority = ProviderPriority };
 
     public async Task<MetadataGatheringResult> GatherAsync(MetadataTarget target,
         IDictionary<string, object> properties, MetadataGatheringInput input, CancellationToken cancellationToken)

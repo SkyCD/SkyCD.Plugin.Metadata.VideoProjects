@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using SkyCD.SDK.Capabilities.Media;
 
@@ -38,23 +39,27 @@ public static class VideoProjectSchema
     /// <summary>None of these project containers has a registered media type; selection is by extension.</summary>
     public static readonly IReadOnlyList<string> ContentTypes = [];
 
-    public static MediaMetadataSchema Metadata { get; } = new(MetadataSchemaId, MetadataSchemaVersion,
+    public static MediaDescriptor Metadata { get; } = new(MetadataSchemaId, MetadataSchemaVersion,
     [
-        new(Kind),
-        new(Format),
-        new(Application),
-        new(ApplicationVersion),
-        new(ProjectTitle),
-        new(TimelineCount),
-        new(TimelineNames),
-        new(TrackCount),
-        new(ClipCount),
-        new(ItemCount),
-        new(MediaFileCount),
-        new(FrameRate, "fps"),
-        new(Duration, "s"),
-        new(Resolution),
-        new(IsTemplate),
-        new(Truncated)
-    ]);
+        Kind,
+        Format,
+        Application,
+        ApplicationVersion,
+        ProjectTitle,
+        TimelineCount,
+        TimelineNames,
+        TrackCount,
+        ClipCount,
+        ItemCount,
+        MediaFileCount,
+        FrameRate,
+        Duration,
+        Resolution,
+        IsTemplate,
+        Truncated
+    ], new Dictionary<string, string>(StringComparer.Ordinal)
+    {
+        [FrameRate] = "fps",
+        [Duration] = "s"
+    });
 }
