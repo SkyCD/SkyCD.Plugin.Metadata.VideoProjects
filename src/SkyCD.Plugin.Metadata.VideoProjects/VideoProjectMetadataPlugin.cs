@@ -6,6 +6,7 @@ using SkyCD.SDK.Capabilities.Media;
 using SkyCD.Plugin.Metadata.VideoProjects.Exceptions;
 using SkyCD.Plugin.Metadata.VideoProjects.Models;
 using SkyCD.Plugin.Metadata.VideoProjects.Parsing;
+using SkyCD.SDK.Properties;
 
 namespace SkyCD.Plugin.Metadata.VideoProjects;
 
@@ -22,13 +23,10 @@ namespace SkyCD.Plugin.Metadata.VideoProjects;
 /// </remarks>
 public sealed class VideoProjectMetadataPlugin : IMetadataGatherer
 {
-    public string SourceId => Descriptor.Schema.Id;
+    public string SourceId => VideoProjectSchema.MetadataSchemaId;
     public string DisplayName => "Video Project Metadata";
-    public MetadataGatheringScope Scopes => MetadataGatheringScope.File;
-    public MediaDescriptor FileDescriptor => Descriptor;
-
-    public bool IsSupported(MetadataTarget target, MetadataGatheringInput input,
-        IDictionary<string, object> properties) => input.FileName is not null;
+    public bool IsSupported(MetadataGatheringInput input) =>
+        input.MatchesFile(SupportedExtensions, ContentTypes);
 
     Task<MetadataGatheringResult> IMetadataGatherer.GatherAsync(MetadataTarget target,
         IDictionary<string, object> properties, CancellationToken cancellationToken) =>
@@ -48,14 +46,15 @@ public sealed class VideoProjectMetadataPlugin : IMetadataGatherer
         this.options = options ?? throw new ArgumentNullException(nameof(options));
     }
 
-    public MediaDescriptor Descriptor =>
-        new(VideoProjectSchema.Extensions, VideoProjectSchema.ContentTypes, VideoProjectSchema.Metadata,
-            Priority: ProviderPriority);
+    public IReadOnlyList<string> SupportedExtensions => VideoProjectSchema.Extensions;
+    private static IReadOnlyList<string> ContentTypes => VideoProjectSchema.ContentTypes;
+    public int GatheringPriority => ProviderPriority;
+    public bool IsOptIn => false;
 
     public async Task<MetadataGatheringResult> GatherAsync(MetadataTarget target,
         IDictionary<string, object> properties, MetadataGatheringInput input, CancellationToken cancellationToken)
     {
-        if (!IsSupported(target, input, properties))
+        if (!IsSupported(input))
             return MetadataGatheringResult.Skip(SourceId);
 
         VideoProjectFacts? facts;
@@ -100,12 +99,12 @@ public sealed class VideoProjectMetadataPlugin : IMetadataGatherer
 
         if (facts.FrameRate is > 0)
         {
-            properties[VideoProjectSchema.FrameRate] = facts.FrameRate.Value;
+            properties[KnownPropertyKeys.FrameRate] = facts.FrameRate.Value;
         }
 
         if (facts.DurationSeconds is > 0)
         {
-            properties[VideoProjectSchema.Duration] = facts.DurationSeconds.Value;
+            properties[KnownPropertyKeys.Duration] = facts.DurationSeconds.Value;
         }
 
         AddText(properties, VideoProjectSchema.Resolution, facts.Resolution);
