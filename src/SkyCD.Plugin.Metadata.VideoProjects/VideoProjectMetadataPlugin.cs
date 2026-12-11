@@ -6,6 +6,7 @@ using SkyCD.SDK.Capabilities.Media;
 using SkyCD.Plugin.Metadata.VideoProjects.Exceptions;
 using SkyCD.Plugin.Metadata.VideoProjects.Models;
 using SkyCD.Plugin.Metadata.VideoProjects.Parsing;
+using SkyCD.SDK.Capabilities.Properties;
 
 namespace SkyCD.Plugin.Metadata.VideoProjects;
 
@@ -22,7 +23,7 @@ namespace SkyCD.Plugin.Metadata.VideoProjects;
 /// </remarks>
 public sealed class VideoProjectMetadataPlugin : IMetadataGatherer
 {
-    public string SourceId => OutputSchemaId;
+    public string SourceId => VideoProjectSchema.MetadataSchemaId;
     public string DisplayName => "Video Project Metadata";
     public MetadataGatheringScope Scopes => MetadataGatheringScope.File;
     public bool IsSupported(MetadataTarget target, MetadataGatheringInput input,
@@ -46,10 +47,6 @@ public sealed class VideoProjectMetadataPlugin : IMetadataGatherer
         this.options = options ?? throw new ArgumentNullException(nameof(options));
     }
 
-    public string OutputSchemaId => VideoProjectSchema.MetadataSchemaId;
-    public int OutputSchemaVersion => VideoProjectSchema.MetadataSchemaVersion;
-    public IReadOnlyList<string> OutputPropertyKeys => VideoProjectSchema.MetadataPropertyKeys;
-    public IReadOnlyDictionary<string, string>? OutputUnits => VideoProjectSchema.MetadataUnits;
     public IReadOnlyList<string> SupportedExtensions => VideoProjectSchema.Extensions;
     public IReadOnlyList<string> SupportedContentTypes => VideoProjectSchema.ContentTypes;
     public int GatheringPriority => ProviderPriority;
@@ -103,12 +100,12 @@ public sealed class VideoProjectMetadataPlugin : IMetadataGatherer
 
         if (facts.FrameRate is > 0)
         {
-            properties[VideoProjectSchema.FrameRate] = facts.FrameRate.Value;
+            properties[KnownPropertyKeys.FrameRate] = facts.FrameRate.Value;
         }
 
         if (facts.DurationSeconds is > 0)
         {
-            properties[VideoProjectSchema.Duration] = facts.DurationSeconds.Value;
+            properties[KnownPropertyKeys.Duration] = facts.DurationSeconds.Value;
         }
 
         AddText(properties, VideoProjectSchema.Resolution, facts.Resolution);

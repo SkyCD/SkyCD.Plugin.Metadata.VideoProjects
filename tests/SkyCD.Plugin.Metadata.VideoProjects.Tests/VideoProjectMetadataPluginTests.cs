@@ -5,6 +5,7 @@ using SkyCD.Plugin.Metadata.VideoProjects.Models;
 using SkyCD.SDK.Capabilities.Media;
 using SkyCD.TestSupport;
 using Xunit;
+using SkyCD.SDK.Capabilities.Properties;
 
 namespace SkyCD.Plugin.Metadata.VideoProjects.Tests;
 
@@ -31,7 +32,7 @@ public sealed class VideoProjectMetadataPluginTests
         var content = VideoProjectFixtures.Vegas(frameRate: stored);
         var result = await GatherAsync(new VideoProjectMetadataPlugin(), ".veg", content);
 
-        Assert.Equal(expected, Assert.IsType<double>(result[VideoProjectSchema.FrameRate]));
+        Assert.Equal(expected, Assert.IsType<double>(result[KnownPropertyKeys.FrameRate]));
     }
 
     [Theory]
@@ -46,7 +47,7 @@ public sealed class VideoProjectMetadataPluginTests
         var result = await GatherAsync(new VideoProjectMetadataPlugin(), ".veg", content);
 
         Assert.Equal("8", result[VideoProjectSchema.ApplicationVersion]);
-        Assert.DoesNotContain(VideoProjectSchema.FrameRate, result.Keys);
+        Assert.DoesNotContain(KnownPropertyKeys.FrameRate, result.Keys);
     }
 
     private static async Task<Dictionary<string, object>> GatherAsync(VideoProjectMetadataPlugin gatherer,

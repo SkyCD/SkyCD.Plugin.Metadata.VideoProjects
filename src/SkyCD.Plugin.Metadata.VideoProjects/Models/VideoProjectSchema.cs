@@ -11,7 +11,6 @@ namespace SkyCD.Plugin.Metadata.VideoProjects.Models;
 public static class VideoProjectSchema
 {
     public const string MetadataSchemaId = "skycd.videoprojects.metadata";
-    public const int MetadataSchemaVersion = 1;
 
     public const string Kind = "Kind";
     public const string Format = "Format";
@@ -24,8 +23,6 @@ public static class VideoProjectSchema
     public const string ClipCount = "ClipCount";
     public const string ItemCount = "ItemCount";
     public const string MediaFileCount = "MediaFileCount";
-    public const string FrameRate = "FrameRate";
-    public const string Duration = "Duration";
     public const string Resolution = "Resolution";
     public const string IsTemplate = "IsTemplate";
     public const string Truncated = "Truncated";
@@ -39,27 +36,4 @@ public static class VideoProjectSchema
     /// <summary>None of these project containers has a registered media type; selection is by extension.</summary>
     public static readonly IReadOnlyList<string> ContentTypes = [];
 
-    public static readonly IReadOnlyDictionary<string, string> MetadataUnits = new Dictionary<string, string>(StringComparer.Ordinal)
-    {
-        [FrameRate] = "fps",
-        [Duration] = "s"
-    };
-    public static readonly IReadOnlyList<string> MetadataPropertyKeys = [
-        Kind,
-        Format,
-        Application,
-        ApplicationVersion,
-        ProjectTitle,
-        TimelineCount,
-        TimelineNames,
-        TrackCount,
-        ClipCount,
-        ItemCount,
-        MediaFileCount,
-        FrameRate,
-        Duration,
-        Resolution,
-        IsTemplate,
-        Truncated
-    ];
 }
