@@ -1,3 +1,4 @@
+using SkyCD.SDK.Services;
 using SkyCD.SDK.Localization;
 using System;
 using System.Collections.Generic;
@@ -37,7 +38,7 @@ public sealed class VideoProjectMetadataPlugin : IMetadataGatherer
 
     private readonly VideoProjectPluginOptions options;
 
-    public VideoProjectMetadataPlugin(ITranslationRegistry registry, VideoProjectPluginOptions? options = null)
+    public VideoProjectMetadataPlugin(ITranslationService registry, VideoProjectPluginOptions? options = null)
     {
         this.options = options ?? VideoProjectPluginOptions.Default;
         ArgumentNullException.ThrowIfNull(registry);
