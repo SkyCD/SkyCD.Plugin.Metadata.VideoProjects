@@ -11,6 +11,7 @@ public sealed class PluginAssemblyTests
     {
         var capability = typeof(VideoProjectMetadataPlugin);
         Assert.True(typeof(IMetadataGatherer).IsAssignableFrom(capability));
+        Assert.IsAssignableFrom<IMetadataGatherer>(new VideoProjectPreviewPlugin());
         Assert.Contains(capability.Assembly.GetCustomAttributesData(),
             attribute => attribute.AttributeType == typeof(PluginIdAttribute));
     }

@@ -17,7 +17,8 @@ public sealed record VideoProjectPluginOptions
         int maxSeqContainers = 1024,
         int maxChunks = 100_000,
         int maxTimelineNames = 32,
-        int maxNameCharacters = 256)
+        int maxNameCharacters = 256,
+        int maxThumbnailDimension = 768)
     {
         ArgumentOutOfRangeException.ThrowIfNegativeOrZero(maxProjectXmlBytes);
         ArgumentOutOfRangeException.ThrowIfNegativeOrZero(maxArchiveEntryBytes);
@@ -27,6 +28,7 @@ public sealed record VideoProjectPluginOptions
         ArgumentOutOfRangeException.ThrowIfNegativeOrZero(maxChunks);
         ArgumentOutOfRangeException.ThrowIfNegativeOrZero(maxTimelineNames);
         ArgumentOutOfRangeException.ThrowIfNegativeOrZero(maxNameCharacters);
+        ArgumentOutOfRangeException.ThrowIfNegativeOrZero(maxThumbnailDimension);
 
         MaxProjectXmlBytes = maxProjectXmlBytes;
         MaxArchiveEntryBytes = maxArchiveEntryBytes;
@@ -36,6 +38,7 @@ public sealed record VideoProjectPluginOptions
         MaxChunks = maxChunks;
         MaxTimelineNames = maxTimelineNames;
         MaxNameCharacters = maxNameCharacters;
+        MaxThumbnailDimension = maxThumbnailDimension;
     }
 
     /// <summary>
@@ -64,6 +67,9 @@ public sealed record VideoProjectPluginOptions
 
     /// <summary>Longest timeline or composition name kept after trimming.</summary>
     public int MaxNameCharacters { get; }
+
+    /// <summary>Page width in pixels of the rendered preview thumbnail.</summary>
+    public int MaxThumbnailDimension { get; }
 
     public static VideoProjectPluginOptions Default { get; } = new();
 }

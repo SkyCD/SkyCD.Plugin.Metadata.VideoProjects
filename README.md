@@ -57,7 +57,13 @@ scan a folder, and the **Fill missing data…** wizard for files you select afte
    fields the project actually contains are filled, so an empty field stays empty rather than
    being guessed. A `.drt` template is marked with `IsTemplate`, and a project too large to walk
    completely is marked `Truncated` while still keeping the facts collected so far.
-3. To fill an entry that was scanned before the plugin was installed, select the project file and
+3. A project that parses successfully also gets a bounded structure-page thumbnail: kind and
+   format, application and version, project title, timeline, track and clip counts, frame rate,
+   duration, resolution, and a short list of timeline names. The page is drawn from the facts
+   already collected, never from other project content. A damaged, truncated or unrecognized
+   project gets no thumbnail, and a host without a rasterizer simply omits it; the catalog
+   properties above are unaffected in either case.
+4. To fill an entry that was scanned before the plugin was installed, select the project file and
    choose **Fill missing data…**. The wizard asks this plugin the same questions and writes the
    answers as ordinary catalog properties.
 
@@ -71,6 +77,8 @@ How the plugin treats unusual files:
   provider declined to read the file.
 - Vegas Movie Studio `.vf` files are not read: no genuine sample was available to confirm their
   layout, so the plugin does not guess at the format.
+- Structure thumbnails are summaries, not rendered timelines: they are limited to the collected
+  facts and the configured thumbnail size and timeline-name bound.
 
 ## Contributing
 
