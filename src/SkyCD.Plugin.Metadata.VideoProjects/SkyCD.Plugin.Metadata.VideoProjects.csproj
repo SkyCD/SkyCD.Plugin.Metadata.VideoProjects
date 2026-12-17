@@ -13,6 +13,10 @@
         <PackageReference Include="SkyCD.SDK" Version="[$(SkyCdSdkVersion)]"/>
     </ItemGroup>
     <ItemGroup>
+        <!-- The shared renderer supplies SkiaSharp and Linux assets. Keep the desktop runtime assets. -->
+        <PackageReference Include="SkyCD.Media.Imaging" Version="0.1.0"/>
+    </ItemGroup>
+    <ItemGroup>
         <AssemblyMetadata Include="AuthorUrl" Value="https://sourceforge.net/projects/skycd/"/>
     </ItemGroup>
     <ItemGroup>

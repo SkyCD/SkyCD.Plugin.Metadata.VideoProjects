@@ -12,6 +12,8 @@ public static class VideoProjectSchema
 {
     public const string MetadataSchemaId = "skycd.videoprojects.metadata";
 
+    public const string PreviewSchemaId = "skycd.videoprojects.preview";
+
     public const string Kind = "Kind";
     public const string Format = "Format";
     public const string Application = "Application";
