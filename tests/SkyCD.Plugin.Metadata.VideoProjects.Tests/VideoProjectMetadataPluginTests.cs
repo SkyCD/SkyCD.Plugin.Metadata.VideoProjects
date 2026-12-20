@@ -56,7 +56,7 @@ public sealed class VideoProjectMetadataPluginTests
         using var source = new ByteArrayMetadataStream(content);
         using var input = new MetadataGatheringInput("fixture" + extension, source);
         var properties = new Dictionary<string, object>();
-        await gatherer.GatherAsync(MetadataTarget.FilePath("fixture" + extension), properties, input, CancellationToken.None);
+        await gatherer.GatherAsync(input, properties, CancellationToken.None);
         return properties;
     }
 
