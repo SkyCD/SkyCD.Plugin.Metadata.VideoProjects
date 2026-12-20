@@ -25,10 +25,6 @@ public sealed class VideoProjectPreviewPlugin : IMetadataGatherer
     public bool IsSupported(MetadataGatheringInput input) =>
         input.MatchesFile(SupportedExtensions, ContentTypes);
 
-    Task<MetadataGatheringResult> IMetadataGatherer.GatherAsync(MetadataTarget target,
-        IDictionary<string, object> properties, CancellationToken cancellationToken) =>
-        Task.FromResult(MetadataGatheringResult.Skip(SourceId));
-
     /// <summary>Above the metadata plugin's priority, so this structure page wins the list thumbnail.</summary>
     internal const int PreviewPriority = 20;
 
@@ -57,8 +53,8 @@ public sealed class VideoProjectPreviewPlugin : IMetadataGatherer
     public int GatheringPriority => PreviewPriority;
     public bool IsOptIn => false;
 
-    public async Task<MetadataGatheringResult> GatherAsync(MetadataTarget target,
-        IDictionary<string, object> properties, MetadataGatheringInput input, CancellationToken cancellationToken)
+    public async Task<MetadataGatheringResult> GatherAsync(MetadataGatheringInput input, IDictionary<string, object> properties,
+        CancellationToken cancellationToken)
     {
         cancellationToken.ThrowIfCancellationRequested();
         if (!IsSupported(input))
