@@ -5,8 +5,8 @@ using System.Threading;
 using System.Threading.Tasks;
 using SkyCD.Plugin.Metadata.VideoProjects.Export;
 using SkyCD.Plugin.Metadata.VideoProjects.Models;
-using SkyCD.SDK.Capabilities.Media;
-using SkyCD.SDK.Properties;
+using SkyCD.SDK.Scanning.Metadata.Gathering;
+using SkyCD.SDK.Database.Catalog.Properties;
 using SkyCD.TestSupport;
 using Xunit;
 
@@ -25,7 +25,7 @@ public sealed class VideoProjectPreviewPluginTests
         Assert.Equal(metadata.SupportedExtensions, preview.SupportedExtensions);
         Assert.True(preview.GatheringPriority > metadata.GatheringPriority);
         Assert.False(preview.IsOptIn);
-        Assert.IsAssignableFrom<IMetadataGatherer>(preview);
+        Assert.IsAssignableFrom<IMetadataGathererCapability>(preview);
     }
 
     [Fact]
@@ -181,7 +181,7 @@ public sealed class VideoProjectPreviewPluginTests
         Assert.Equal(0, renderer.CallCount);
     }
 
-    private static async Task<Dictionary<string, object>> GatherAsync(IMetadataGatherer gatherer,
+    private static async Task<Dictionary<string, object>> GatherAsync(IMetadataGathererCapability gatherer,
         string extension, byte[] content, CancellationToken token = default)
     {
         using var source = new ByteArrayMetadataStream(content);

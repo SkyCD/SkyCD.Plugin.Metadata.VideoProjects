@@ -2,10 +2,10 @@ using System.Collections.Generic;
 using System.Threading;
 using System.Threading.Tasks;
 using SkyCD.Plugin.Metadata.VideoProjects.Models;
-using SkyCD.SDK.Capabilities.Media;
+using SkyCD.SDK.Scanning.Metadata.Gathering;
 using SkyCD.TestSupport;
 using Xunit;
-using SkyCD.SDK.Properties;
+using SkyCD.SDK.Database.Catalog.Properties;
 
 namespace SkyCD.Plugin.Metadata.VideoProjects.Tests;
 

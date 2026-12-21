@@ -1,10 +1,10 @@
-using SkyCD.SDK.Properties;
+using SkyCD.SDK.Database.Catalog.Properties;
 using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.Threading;
 using System.Threading.Tasks;
-using SkyCD.SDK.Capabilities.Media;
+using SkyCD.SDK.Scanning.Metadata.Gathering;
 using SkyCD.Plugin.Metadata.VideoProjects.Exceptions;
 using SkyCD.Plugin.Metadata.VideoProjects.Export;
 using SkyCD.Plugin.Metadata.VideoProjects.Models;
@@ -18,7 +18,7 @@ namespace SkyCD.Plugin.Metadata.VideoProjects;
 /// and the collected timeline names. A file that is unrecognized, damaged or cut short gets no page and the
 /// metadata result is unaffected.
 /// </summary>
-public sealed class VideoProjectPreviewPlugin : IMetadataGatherer
+public sealed class VideoProjectPreviewPlugin : IMetadataGathererCapability
 {
     public string SourceId => VideoProjectSchema.PreviewSchemaId;
     public string DisplayName => "Video Project Preview";

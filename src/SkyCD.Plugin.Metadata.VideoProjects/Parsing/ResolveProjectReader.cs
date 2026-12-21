@@ -8,7 +8,7 @@ using System.Threading;
 using System.Xml;
 using SkyCD.Plugin.Metadata.VideoProjects.Exceptions;
 using SkyCD.Plugin.Metadata.VideoProjects.Models;
-using SkyCD.SDK.Capabilities.Media;
+
 
 namespace SkyCD.Plugin.Metadata.VideoProjects.Parsing;
 

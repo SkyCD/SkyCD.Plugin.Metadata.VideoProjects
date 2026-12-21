@@ -1,14 +1,13 @@
-using SkyCD.SDK.Services;
 using SkyCD.SDK.Localization;
 using System;
 using System.Collections.Generic;
 using System.Threading;
 using System.Threading.Tasks;
-using SkyCD.SDK.Capabilities.Media;
+using SkyCD.SDK.Scanning.Metadata.Gathering;
 using SkyCD.Plugin.Metadata.VideoProjects.Exceptions;
 using SkyCD.Plugin.Metadata.VideoProjects.Models;
 using SkyCD.Plugin.Metadata.VideoProjects.Parsing;
-using SkyCD.SDK.Properties;
+using SkyCD.SDK.Database.Catalog.Properties;
 
 namespace SkyCD.Plugin.Metadata.VideoProjects;
 
@@ -23,7 +22,7 @@ namespace SkyCD.Plugin.Metadata.VideoProjects;
 /// scan never stops on one file. A bound the project itself exceeds is not swallowed: the host records that
 /// this provider refused to read the file.
 /// </remarks>
-public sealed class VideoProjectMetadataPlugin : IMetadataGatherer
+public sealed class VideoProjectMetadataPlugin : IMetadataGathererCapability
 {
     public string SourceId => VideoProjectSchema.MetadataSchemaId;
     public string DisplayName => "Video Project Metadata";
